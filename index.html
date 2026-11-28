@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Krishna Pandit · Project Demos</title>
+<meta name="description" content="Robotics project demos by Krishna Pandit: ROS 2, Nav2, MoveIt 2, MuJoCo, RoboDK." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #141a24;
+    --surface-2: #1c2431;
+    --text: #f2f5fa;
+    --muted: #9aa6b8;
+    --accent: #4fc3f7;
+    --accent-ink: #062033;
+    --line: #273142;
+    --radius: 14px;
+    --gap: 20px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Header ── */
+  header { padding: 28px 0 8px; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand span { color: var(--muted); font-size: 15px; }
+  .links { display: flex; gap: 10px; }
+  .links a {
+    text-decoration: none; font-size: 14px; font-weight: 600;
+    padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+  }
+  .links a:hover { color: var(--text); border-color: var(--muted); }
+
+  /* ── Hero carousel ── */
+  .section-title { font-size: 20px; font-weight: 700; margin: 28px 0 14px; display: flex; align-items: center; gap: 10px; }
+  .section-title small { color: var(--muted); font-weight: 500; font-size: 14px; }
+  .carousel { position: relative; }
+  .viewport { overflow: hidden; border-radius: var(--radius); touch-action: pan-y; }
+  .track { display: flex; gap: var(--gap); transition: transform .6s cubic-bezier(.65,0,.35,1); will-change: transform; }
+  .track.dragging { transition: none; }
+  .slide {
+    flex: 0 0 calc((100% - var(--gap)) / 2);
+    position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
+    background: var(--surface); cursor: pointer; border: 0; padding: 0; color: inherit; text-align: left;
+    outline-offset: 3px;
+  }
+  .slide img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; user-select: none; -webkit-user-drag: none; }
+  .slide:hover img, .slide:focus-visible img { transform: scale(1.035); }
+  .slide .play {
+    position: absolute; right: 18px; bottom: 18px; width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(255,255,255,.14); backdrop-filter: blur(6px); display: grid; place-items: center;
+    opacity: 0; transform: translateY(6px); transition: .25s ease;
+  }
+  .slide:hover .play, .slide:focus-visible .play { opacity: 1; transform: none; }
+  .slide .play svg { width: 22px; height: 22px; fill: #fff; margin-left: 3px; }
+
+  .arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+    width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(11,15,23,.72); backdrop-filter: blur(6px); color: #fff; cursor: pointer;
+    display: grid; place-items: center; transition: background .2s, transform .2s;
+  }
+  .arrow:hover { background: rgba(11,15,23,.92); transform: translateY(-50%) scale(1.06); }
+  .arrow svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow.prev { left: -16px; }
+  .arrow.next { right: -16px; }
+
+  .controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; border: 0; padding: 0; background: #3a4556; cursor: pointer; transition: width .3s, background .3s; }
+  .dot[aria-current="true"] { width: 28px; background: var(--accent); }
+  .pause {
+    border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px;
+    font: 600 12px Inter, sans-serif; padding: 6px 12px; cursor: pointer;
+  }
+  .pause:hover { color: var(--text); }
+
+  /* ── Shelves ── */
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .tile {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    cursor: pointer; padding: 0; color: inherit; text-align: left; font: inherit; transition: transform .2s, border-color .2s;
+  }
+  .tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: #3b4a60; }
+  .tile img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .tile .meta { padding: 12px 14px 14px; }
+  .tile h3 { margin: 0 0 4px; font-size: 16px; }
+  .tile p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+  /* ── Player modal ── */
+  dialog {
+    width: min(1080px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line);
+    border-radius: 18px; background: var(--surface); color: var(--text); overflow: auto;
+  }
+  dialog::backdrop { background: rgba(3,6,12,.82); backdrop-filter: blur(4px); }
+  dialog video { width: 100%; display: block; background: #000; max-height: 68vh; }
+  .info { padding: 20px 24px 24px; display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; }
+  .info .tag { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent-ink); background: var(--accent); border-radius: 6px; padding: 4px 8px; justify-self: start; }
+  .info h2 { margin: 4px 0 0; font-size: 26px; letter-spacing: -0.01em; }
+  .info p { margin: 0; color: var(--muted); line-height: 1.6; grid-column: 1 / 2; }
+  .info .actions { grid-row: 2 / 4; grid-column: 2; display: flex; flex-direction: column; gap: 8px; align-self: start; }
+  .btn {
+    text-decoration: none; text-align: center; font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface-2); white-space: nowrap;
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip { font-size: 13px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; color: #d6deea; }
+  .close {
+    position: sticky; float: right; top: 12px; margin: 12px 12px -56px 0; z-index: 3; width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 22px; cursor: pointer;
+  }
+
+  footer { color: var(--muted); font-size: 13px; text-align: center; padding: 40px 0 32px; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .slide { flex-basis: 100%; }
+    .arrow { width: 40px; height: 40px; }
+    .arrow.prev { left: 6px; }
+    .arrow.next { right: 6px; }
+    .slide .play { opacity: 1; transform: none; width: 44px; height: 44px; }
+    .info { grid-template-columns: 1fr; padding: 16px; }
+    .info .actions { grid-row: auto; grid-column: 1; flex-direction: row; flex-wrap: wrap; }
+    .info h2 { font-size: 22px; }
+    .section-title small { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track, .slide img, .tile { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <h1>Project Demos</h1>
+      <span>Krishna Pandit · Robotics, ROS 2 &amp; robot learning</span>
+    </div>
+    <nav class="links">
+      <a href="https://github.com/kk-Dollar">GitHub</a>
+      <a href="https://www.linkedin.com/in/krishna-pandit-614b2631a/">LinkedIn</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2 class="section-title">▶ Now streaming <small>Use ← → or swipe · click a card to play</small></h2>
+
+  <div class="carousel" aria-roledescription="carousel" aria-label="Featured project demos">
+    <button class="arrow prev" type="button" aria-label="Previous demo">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <div class="viewport">
+      <div class="track" id="track"></div>
+    </div>
+    <button class="arrow next" type="button" aria-label="Next demo">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+  <div class="controls">
+    <div class="dots" id="dots" role="tablist" aria-label="Choose demo"></div>
+    <button class="pause" id="pause" type="button" aria-pressed="false">❚❚ Pause</button>
+  </div>
+
+  <div id="shelves"></div>
+</main>
+
+<footer>Built for <a href="https://github.com/kk-Dollar">github.com/kk-Dollar</a> · videos recorded from real hardware and simulation</footer>
+
+<dialog id="player" aria-label="Project demo player">
+  <button class="close" type="button" aria-label="Close">✕</button>
+  <video id="video" controls playsinline preload="metadata"></video>
+  <div class="info">
+    <span class="tag" id="p-tag"></span>
+    <h2 id="p-title"></h2>
+    <p id="p-desc"></p>
+    <div class="actions">
+      <a class="btn primary" id="p-details">Project details</a>
+      <a class="btn" id="p-code">Source code</a>
+    </div>
+    <div class="chips" id="p-stack"></div>
+  </div>
+</dialog>
+
+<script>
+// Add a project: append an entry here (thumb, video and page paths are relative to this repo).
+const DEMOS = [
+  {
+    id: "bitbot2-opencv", shelf: "🤖 Mobile robots", tag: "REAL ROBOT",
+    title: "BITBot2: Draw a path",
+    desc: "Draw a path on the overhead camera feed and the differential-drive robot follows it. An ArUco marker gives its pose every frame; velocity commands go through ros2_control and micro-ROS to an ESP32.",
+    stack: ["ROS 2", "OpenCV", "ArUco", "ros2_control", "micro-ROS", "ESP32", "C++", "Python"],
+    thumb: "assets/thumbnails/bitbot2_opencv.jpg",
+    video: "bitbot2/media/bitbot2_opencv_path_following.mp4",
+    page: "bitbot2/README.md#1-draw-a-path-opencv--aruco",
+    code: null, codeNote: "🔒 Private (paper in progress)"
+  },
+  {
+    id: "bitbot2-nav2", shelf: "🤖 Mobile robots", tag: "SIMULATION",
+    title: "BITBot2: Nav2 navigation",
+    desc: "The same robot in Gazebo with a 360° lidar: slam_toolbox builds the map, AMCL localises, and Nav2 (NavFn + DWB) drives it autonomously to goal poses. Odometry and IMU are fused with an EKF.",
+    stack: ["ROS 2", "Nav2", "slam_toolbox", "AMCL", "robot_localization", "Gazebo"],
+    thumb: "assets/thumbnails/bitbot2_nav2.jpg",
+    video: "bitbot2/media/bitbot2_nav2_simulation.mp4",
+    page: "bitbot2/README.md#2-autonomous-navigation-nav2-in-gazebo",
+    code: null, codeNote: "🔒 Private (paper in progress)"
+  },
+  {
+    id: "humanoid-arm", shelf: "🦾 Manipulation", tag: "SIMULATION",
+    title: "Humanoid Arm: Pick, handover & place",
+    desc: "A bimanual OpenArm in MuJoCo finds a cube with a YOLOv8 detector trained on synthetic images, grasps it with MoveIt 2, hands it from the right hand to the left using wrist-camera feedback, and places it.",
+    stack: ["ROS 2", "MoveIt 2", "MuJoCo", "YOLOv8", "OpenCV", "C++"],
+    thumb: "assets/thumbnails/humanoid_arm.jpg",
+    video: "humanoid_arm/media/humanoid_arm_handover.mp4",
+    page: "humanoid_arm/README.md",
+    code: "https://github.com/kk-Dollar/Humanoid_arm"
+  },
+  {
+    id: "car-painting", shelf: "🦾 Manipulation", tag: "SIMULATION",
+    title: "Car Painting Cell",
+    desc: "A UR10 on a 3-axis gantry paints a full car body in RoboDK. Python segments the shell into 9 zones, generates zig-zag spray paths and collision-checked programs, reaching 77% computed coverage.",
+    stack: ["RoboDK", "Python API", "UR10", "NumPy", "trimesh"],
+    thumb: "assets/thumbnails/car_painting_cell.jpg",
+    video: "car_painting_cell/media/car_painting_cell.mp4",
+    page: "car_painting_cell/README.md",
+    code: "https://github.com/kk-Dollar/Car-painting-robot"
+  }
+];
+
+const REPO = "https://github.com/kk-Dollar/Projects_demo/blob/main/";
+const AUTOPLAY_MS = 4000;
+const track = document.getElementById("track");
+const dotsEl = document.getElementById("dots");
+const pauseBtn = document.getElementById("pause");
+const carousel = document.querySelector(".carousel");
+const mq = matchMedia("(max-width: 760px)");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let index = 0, timer = null, userPaused = reduceMotion, hovering = false;
+
+const perView = () => (mq.matches ? 1 : 2);
+const maxIndex = () => DEMOS.length - perView();
+
+function slideHTML(d, i) {
+  return `<button class="slide" type="button" data-i="${i}" aria-label="Play ${d.title}">
+      <img src="${d.thumb}" alt="" draggable="false" loading="${i < 2 ? "eager" : "lazy"}">
+      <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+    </button>`;
+}
+
+track.innerHTML = DEMOS.map(slideHTML).join("");
+
+function renderDots() {
+  dotsEl.innerHTML = "";
+  for (let i = 0; i <= maxIndex(); i++) {
+    const b = document.createElement("button");
+    b.className = "dot";
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-label", `Show ${DEMOS[i].title}`);
+    b.addEventListener("click", () => { go(i); restart(); });
+    dotsEl.appendChild(b);
+  }
+}
+
+function offsetFor(i) {
+  const slide = track.children[0];
+  const gap = parseFloat(getComputedStyle(track).gap) || 0;
+  return -(i * (slide.getBoundingClientRect().width + gap));
+}
+
+function go(i) {
+  const max = maxIndex();
+  index = i > max ? 0 : i < 0 ? max : i;   // wrap around at both ends
+  track.style.transform = `translateX(${offsetFor(index)}px)`;
+  [...dotsEl.children].forEach((d, k) => d.setAttribute("aria-current", k === index));
+}
+
+function tick() { if (!hovering && !userPaused && !document.hidden) go(index + 1); }
+function restart() { clearInterval(timer); timer = setInterval(tick, AUTOPLAY_MS); }
+
+document.querySelector(".arrow.prev").addEventListener("click", () => { go(index - 1); restart(); });
+document.querySelector(".arrow.next").addEventListener("click", () => { go(index + 1); restart(); });
+carousel.addEventListener("mouseenter", () => (hovering = true));
+carousel.addEventListener("mouseleave", () => (hovering = false));
+carousel.addEventListener("focusin", () => (hovering = true));
+carousel.addEventListener("focusout", () => (hovering = false));
+
+function setPaused(p) {
+  userPaused = p;
+  pauseBtn.setAttribute("aria-pressed", p);
+  pauseBtn.textContent = p ? "▶ Play" : "❚❚ Pause";
+}
+pauseBtn.addEventListener("click", () => setPaused(!userPaused));
+setPaused(userPaused);
+
+document.addEventListener("keydown", (e) => {
+  if (dialog.open) return;
+  if (e.key === "ArrowRight") { go(index + 1); restart(); }
+  if (e.key === "ArrowLeft") { go(index - 1); restart(); }
+});
+
+// Swipe / drag: follow the pointer, then snap to the nearest step.
+let startX = null, startOffset = 0, moved = false;
+track.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  startX = e.clientX; startOffset = offsetFor(index); moved = false;
+  track.classList.add("dragging");
+});
+window.addEventListener("pointermove", (e) => {
+  if (startX === null) return;
+  const dx = e.clientX - startX;
+  if (Math.abs(dx) > 6) moved = true;
+  track.style.transform = `translateX(${startOffset + dx}px)`;
+});
+window.addEventListener("pointerup", (e) => {
+  if (startX === null) return;
+  const dx = e.clientX - startX;
+  track.classList.remove("dragging");
+  startX = null;
+  if (dx < -50) go(index + 1);
+  else if (dx > 50) go(index - 1);
+  else go(index);
+  restart();
+});
+// A drag shouldn't also count as a click on the card underneath.
+track.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+
+mq.addEventListener("change", () => { renderDots(); go(Math.min(index, maxIndex())); });
+window.addEventListener("resize", () => go(index));
+
+// ── Shelves ──
+const shelves = {};
+DEMOS.forEach((d, i) => (shelves[d.shelf] ??= []).push(i));
+document.getElementById("shelves").innerHTML = Object.entries(shelves).map(([name, ids]) => `
+  <h2 class="section-title">${name}</h2>
+  <div class="shelf">${ids.map((i) => `
+    <button class="tile" type="button" data-i="${i}">
+      <img src="${DEMOS[i].thumb}" alt="" loading="lazy">
+      <div class="meta"><h3>${DEMOS[i].title}</h3><p>${DEMOS[i].stack.slice(0, 4).join(" · ")}</p></div>
+    </button>`).join("")}
+  </div>`).join("");
+
+// ── Player ──
+const dialog = document.getElementById("player");
+const video = document.getElementById("video");
+
+function openDemo(i) {
+  const d = DEMOS[i];
+  document.getElementById("p-tag").textContent = d.tag;
+  document.getElementById("p-title").textContent = d.title;
+  document.getElementById("p-desc").textContent = d.desc;
+  document.getElementById("p-stack").innerHTML = d.stack.map((s) => `<span class="chip">${s}</span>`).join("");
+  document.getElementById("p-details").href = REPO + d.page;
+  const code = document.getElementById("p-code");
+  if (d.code) { code.href = d.code; code.textContent = "Source code"; code.removeAttribute("aria-disabled"); }
+  else { code.removeAttribute("href"); code.textContent = d.codeNote; code.setAttribute("aria-disabled", "true"); }
+  video.poster = d.thumb;
+  video.src = d.video;
+  dialog.showModal();
+  video.play().catch(() => {});
+  history.replaceState(null, "", "#" + d.id);
+}
+
+function closeDemo() {
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  history.replaceState(null, "", location.pathname);
+}
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-i]");
+  if (el) openDemo(+el.dataset.i);
+});
+document.querySelector(".close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+dialog.addEventListener("close", closeDemo);
+
+renderDots();
+go(0);
+restart();
+
+// Deep link: /#humanoid-arm opens that demo directly.
+const deep = DEMOS.findIndex((d) => "#" + d.id === location.hash);
+if (deep >= 0) openDemo(deep);
+</script>
+</body>
+</html>

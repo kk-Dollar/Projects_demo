@@ -2,7 +2,8 @@
 
 <p align="center">
   Demo videos of my robotics projects: real robots and simulations.<br/>
-  Click a card to open the project page with the video, stack and architecture.
+  Click a card to open the project page with the video, stack and architecture.<br/>
+  <a href="https://kk-dollar.github.io/Projects_demo/"><b>▶ Watch them in the interactive player</b></a>
 </p>
 
 ---
