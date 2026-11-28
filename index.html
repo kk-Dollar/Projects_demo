@@ -273,51 +273,69 @@ const carousel = document.querySelector(".carousel");
 const mq = matchMedia("(max-width: 760px)");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let index = 0, timer = null, userPaused = reduceMotion, hovering = false;
+let timer = null, userPaused = reduceMotion, hovering = false;
 
-const perView = () => (mq.matches ? 1 : 2);
-const maxIndex = () => DEMOS.length - perView();
+// Infinite loop: the track is [last CLONES cards] + all cards + [first CLONES cards].
+// We always slide forward/back onto a clone, then silently jump to the matching real card.
+const N = DEMOS.length;
+const CLONES = 2;                       // >= the most cards ever visible at once
+let pos = CLONES;                       // index into the track (first real card)
 
-function slideHTML(d, i) {
-  return `<button class="slide" type="button" data-i="${i}" aria-label="Play ${d.title}">
-      <img src="${d.thumb}" alt="" draggable="false" loading="${i < 2 ? "eager" : "lazy"}">
+function slideHTML(d, i, clone) {
+  return `<button class="slide" type="button" data-i="${i}" aria-label="Play ${d.title}"${clone ? ' tabindex="-1" aria-hidden="true"' : ""}>
+      <img src="${d.thumb}" alt="" draggable="false" loading="${!clone && i < 2 ? "eager" : "lazy"}">
       <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
     </button>`;
 }
 
-track.innerHTML = DEMOS.map(slideHTML).join("");
+const head = DEMOS.slice(-CLONES).map((d, k) => slideHTML(d, N - CLONES + k, true));
+const body = DEMOS.map((d, i) => slideHTML(d, i, false));
+const tail = DEMOS.slice(0, CLONES).map((d, k) => slideHTML(d, k, true));
+track.innerHTML = [...head, ...body, ...tail].join("");
+
+const realIndex = () => (((pos - CLONES) % N) + N) % N;
 
 function renderDots() {
   dotsEl.innerHTML = "";
-  for (let i = 0; i <= maxIndex(); i++) {
+  DEMOS.forEach((d, i) => {
     const b = document.createElement("button");
     b.className = "dot";
     b.type = "button";
     b.setAttribute("role", "tab");
-    b.setAttribute("aria-label", `Show ${DEMOS[i].title}`);
-    b.addEventListener("click", () => { go(i); restart(); });
+    b.setAttribute("aria-label", `Show ${d.title}`);
+    b.addEventListener("click", () => { go(CLONES + i); restart(); });
     dotsEl.appendChild(b);
-  }
+  });
 }
 
-function offsetFor(i) {
+function offsetFor(p) {
   const slide = track.children[0];
   const gap = parseFloat(getComputedStyle(track).gap) || 0;
-  return -(i * (slide.getBoundingClientRect().width + gap));
+  return -(p * (slide.getBoundingClientRect().width + gap));
 }
 
-function go(i) {
-  const max = maxIndex();
-  index = i > max ? 0 : i < 0 ? max : i;   // wrap around at both ends
-  track.style.transform = `translateX(${offsetFor(index)}px)`;
-  [...dotsEl.children].forEach((d, k) => d.setAttribute("aria-current", k === index));
+function place(animate) {
+  if (!animate) track.classList.add("dragging");
+  track.style.transform = `translateX(${offsetFor(pos)}px)`;
+  if (!animate) { track.offsetHeight; track.classList.remove("dragging"); }
+  [...dotsEl.children].forEach((d, k) => d.setAttribute("aria-current", k === realIndex()));
 }
 
-function tick() { if (!hovering && !userPaused && !document.hidden) go(index + 1); }
+// If we're sitting on a clone, jump (without animation) to the same card in the real run.
+function normalize() {
+  if (pos >= CLONES + N) { pos -= N; place(false); }
+  else if (pos < CLONES) { pos += N; place(false); }
+}
+
+function go(p) { normalize(); pos = p; place(true); }
+function step(delta) { normalize(); go(pos + delta); }
+track.addEventListener("transitionend", (e) => { if (e.target === track) normalize(); });
+
+function tick() { if (!hovering && !userPaused && !document.hidden) step(1); }
 function restart() { clearInterval(timer); timer = setInterval(tick, AUTOPLAY_MS); }
 
-document.querySelector(".arrow.prev").addEventListener("click", () => { go(index - 1); restart(); });
-document.querySelector(".arrow.next").addEventListener("click", () => { go(index + 1); restart(); });
+document.querySelector(".arrow.prev").addEventListener("click", () => { step(-1); restart(); });
+document.querySelector(".arrow.next").addEventListener("click", () => { step(1); restart(); });
 carousel.addEventListener("mouseenter", () => (hovering = true));
 carousel.addEventListener("mouseleave", () => (hovering = false));
 carousel.addEventListener("focusin", () => (hovering = true));
@@ -333,15 +351,16 @@ setPaused(userPaused);
 
 document.addEventListener("keydown", (e) => {
   if (dialog.open) return;
-  if (e.key === "ArrowRight") { go(index + 1); restart(); }
-  if (e.key === "ArrowLeft") { go(index - 1); restart(); }
+  if (e.key === "ArrowRight") { step(1); restart(); }
+  if (e.key === "ArrowLeft") { step(-1); restart(); }
 });
 
 // Swipe / drag: follow the pointer, then snap to the nearest step.
 let startX = null, startOffset = 0, moved = false;
 track.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse" && e.button !== 0) return;
-  startX = e.clientX; startOffset = offsetFor(index); moved = false;
+  normalize();
+  startX = e.clientX; startOffset = offsetFor(pos); moved = false;
   track.classList.add("dragging");
 });
 window.addEventListener("pointermove", (e) => {
@@ -355,16 +374,15 @@ window.addEventListener("pointerup", (e) => {
   const dx = e.clientX - startX;
   track.classList.remove("dragging");
   startX = null;
-  if (dx < -50) go(index + 1);
-  else if (dx > 50) go(index - 1);
-  else go(index);
+  if (dx < -50) step(1);
+  else if (dx > 50) step(-1);
+  else place(true);
   restart();
 });
 // A drag shouldn't also count as a click on the card underneath.
 track.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 
-mq.addEventListener("change", () => { renderDots(); go(Math.min(index, maxIndex())); });
-window.addEventListener("resize", () => go(index));
+window.addEventListener("resize", () => { normalize(); place(false); });
 
 // ── Shelves ──
 const shelves = {};
@@ -415,7 +433,7 @@ dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(
 dialog.addEventListener("close", closeDemo);
 
 renderDots();
-go(0);
+place(false);
 restart();
 
 // Deep link: /#humanoid-arm opens that demo directly.
