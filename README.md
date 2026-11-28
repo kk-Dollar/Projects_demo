@@ -1,0 +1,25 @@
+<h1 align="center">🎬 Project Demos</h1>
+
+<p align="center">
+  Demo videos of my robotics projects: real robots and simulations.<br/>
+  Click a card to open the project page with the video, stack and architecture.
+</p>
+
+---
+
+### 🤖 Mobile Robots
+
+<p align="center">
+  <a href="bitbot2/README.md#1-draw-a-path-opencv--aruco"><img src="assets/thumbnails/bitbot2_opencv.jpg" width="49%" alt="BITBot2: OpenCV path following" /></a>
+  <a href="bitbot2/README.md#2-autonomous-navigation-nav2-in-gazebo"><img src="assets/thumbnails/bitbot2_nav2.jpg" width="49%" alt="BITBot2: Nav2 autonomous navigation" /></a>
+</p>
+
+| Project | What it shows | Stack | Code |
+|---|---|---|---|
+| [**BITBot2**](bitbot2/README.md) | Differential-drive robot that follows a hand-drawn path (OpenCV + ArUco) and navigates autonomously with Nav2 in Gazebo | ROS 2 · Nav2 · ros2_control · OpenCV · Gazebo · ESP32 · micro-ROS | [repo](https://github.com/kk-Dollar/BITBot2) |
+
+---
+
+<p align="center">
+  <a href="https://github.com/kk-Dollar">← Back to my GitHub profile</a>
+</p>
