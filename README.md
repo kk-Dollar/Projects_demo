@@ -22,11 +22,13 @@
 
 <p align="center">
   <a href="humanoid_arm/README.md"><img src="assets/thumbnails/humanoid_arm.jpg" width="49%" alt="Humanoid Arm: vision-guided pick, place and handover" /></a>
+  <a href="car_painting_cell/README.md"><img src="assets/thumbnails/car_painting_cell.jpg" width="49%" alt="Car Painting Cell: UR10 on a gantry painting a car" /></a>
 </p>
 
 | Project | What it shows | Stack | Code |
 |---|---|---|---|
 | [**Humanoid Arm**](humanoid_arm/README.md) | Bimanual OpenArm detects a cube with YOLOv8, grasps it, hands it from right to left and places it | ROS 2 · MoveIt 2 · MuJoCo · YOLOv8 · OpenCV · C++ | [repo](https://github.com/kk-Dollar/Humanoid_arm) |
+| [**Car Painting Cell**](car_painting_cell/README.md) | UR10 on a 3-axis gantry paints a full car body with auto-generated, collision-checked spray paths (77 % coverage) | RoboDK · Python API · NumPy · trimesh | [repo](https://github.com/kk-Dollar/Car-painting-robot) |
 
 ---
 
