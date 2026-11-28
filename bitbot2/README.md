@@ -16,11 +16,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kk-Dollar/BITBot2"><b>Source code</b></a> ·
   <a href="#1-draw-a-path-opencv--aruco">Path following demo</a> ·
   <a href="#2-autonomous-navigation-nav2-in-gazebo">Nav2 demo</a> ·
   <a href="#system-architecture">Architecture</a>
 </p>
+
+> 🔒 **Source code is private.** BITBot2 is a research project under faculty supervision at BIT Mesra, and a paper is in preparation. The code will be released after publication.
 
 ---
 

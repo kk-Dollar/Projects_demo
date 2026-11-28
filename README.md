@@ -16,7 +16,7 @@
 
 | Project | What it shows | Stack | Code |
 |---|---|---|---|
-| [**BITBot2**](bitbot2/README.md) | Differential-drive robot that follows a hand-drawn path (OpenCV + ArUco) and navigates autonomously with Nav2 in Gazebo | ROS 2 · Nav2 · ros2_control · OpenCV · Gazebo · ESP32 · micro-ROS | [repo](https://github.com/kk-Dollar/BITBot2) |
+| [**BITBot2**](bitbot2/README.md) | Differential-drive robot that follows a hand-drawn path (OpenCV + ArUco) and navigates autonomously with Nav2 in Gazebo | ROS 2 · Nav2 · ros2_control · OpenCV · Gazebo · ESP32 · micro-ROS | 🔒 private (paper in progress) |
 
 ---
 
