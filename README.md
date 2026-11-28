@@ -18,6 +18,16 @@
 |---|---|---|---|
 | [**BITBot2**](bitbot2/README.md) | Differential-drive robot that follows a hand-drawn path (OpenCV + ArUco) and navigates autonomously with Nav2 in Gazebo | ROS 2 · Nav2 · ros2_control · OpenCV · Gazebo · ESP32 · micro-ROS | 🔒 private (paper in progress) |
 
+### 🦾 Manipulation
+
+<p align="center">
+  <a href="humanoid_arm/README.md"><img src="assets/thumbnails/humanoid_arm.jpg" width="49%" alt="Humanoid Arm: vision-guided pick, place and handover" /></a>
+</p>
+
+| Project | What it shows | Stack | Code |
+|---|---|---|---|
+| [**Humanoid Arm**](humanoid_arm/README.md) | Bimanual OpenArm detects a cube with YOLOv8, grasps it, hands it from right to left and places it | ROS 2 · MoveIt 2 · MuJoCo · YOLOv8 · OpenCV · C++ | [repo](https://github.com/kk-Dollar/Humanoid_arm) |
+
 ---
 
 <p align="center">
