@@ -222,7 +222,7 @@ const DEMOS = [
     desc: "Draw a path on the overhead camera feed and the differential-drive robot follows it. An ArUco marker gives its pose every frame; velocity commands go through ros2_control and micro-ROS to an ESP32.",
     stack: ["ROS 2", "OpenCV", "ArUco", "ros2_control", "micro-ROS", "ESP32", "C++", "Python"],
     thumb: "assets/thumbnails/bitbot2_opencv.jpg",
-    video: "bitbot2/media/bitbot2_opencv_path_following.mp4",
+    video: "bitbot2/media/bitbot2_opencv_path_following.mp4", youtube: "eFVPOsaKkV4",
     page: "bitbot2/README.md#1-draw-a-path-opencv--aruco",
     code: null, codeNote: "🔒 Private (paper in progress)"
   },
@@ -232,7 +232,7 @@ const DEMOS = [
     desc: "The same robot in Gazebo with a 360° lidar: slam_toolbox builds the map, AMCL localises, and Nav2 (NavFn + DWB) drives it autonomously to goal poses. Odometry and IMU are fused with an EKF.",
     stack: ["ROS 2", "Nav2", "slam_toolbox", "AMCL", "robot_localization", "Gazebo"],
     thumb: "assets/thumbnails/bitbot2_nav2.jpg",
-    video: "bitbot2/media/bitbot2_nav2_simulation.mp4",
+    video: "bitbot2/media/bitbot2_nav2_simulation.mp4", youtube: "dy3Ia0mZHGo",
     page: "bitbot2/README.md#2-autonomous-navigation-nav2-in-gazebo",
     code: null, codeNote: "🔒 Private (paper in progress)"
   },
@@ -242,7 +242,7 @@ const DEMOS = [
     desc: "A bimanual OpenArm in MuJoCo finds a cube with a YOLOv8 detector trained on synthetic images, grasps it with MoveIt 2, hands it from the right hand to the left using wrist-camera feedback, and places it.",
     stack: ["ROS 2", "MoveIt 2", "MuJoCo", "YOLOv8", "OpenCV", "C++"],
     thumb: "assets/thumbnails/humanoid_arm.jpg",
-    video: "humanoid_arm/media/humanoid_arm_handover.mp4",
+    video: "humanoid_arm/media/humanoid_arm_handover.mp4", youtube: "0B3ecQKxzMU",
     page: "humanoid_arm/README.md",
     code: "https://github.com/kk-Dollar/Humanoid_arm"
   },
@@ -252,7 +252,7 @@ const DEMOS = [
     desc: "A UR10 on a 3-axis gantry paints a full car body in RoboDK. Python segments the shell into 9 zones, generates zig-zag spray paths and collision-checked programs, reaching 77% computed coverage.",
     stack: ["RoboDK", "Python API", "UR10", "NumPy", "trimesh"],
     thumb: "assets/thumbnails/car_painting_cell.jpg",
-    video: "car_painting_cell/media/car_painting_cell.mp4",
+    video: "car_painting_cell/media/car_painting_cell.mp4", youtube: "QRDgVXxiBzc",
     page: "car_painting_cell/README.md",
     code: "https://github.com/kk-Dollar/Car-painting-robot"
   },
@@ -272,7 +272,7 @@ const DEMOS = [
     desc: "An Action Chunking Transformer policy (LeRobot) picks up a cube with one ALOHA arm and hands it to the other in MuJoCo, evaluated closed-loop: 83% success over 500 episodes, close to the published 87.6%.",
     stack: ["PyTorch", "LeRobot", "ACT", "MuJoCo", "gym-aloha", "Python"],
     thumb: "assets/thumbnails/aloha_act.jpg",
-    video: "aloha_act/media/aloha_act_eval.mp4",
+    video: "aloha_act/media/aloha_act_eval.mp4", youtube: "e4uD727pqIo",
     page: "aloha_act/README.md",
     code: "https://github.com/kk-Dollar/Robot-Imitation-Learning"
   }
