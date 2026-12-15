@@ -110,6 +110,7 @@
   .screen { position: relative; background: #000; }
   .screen video { width: 100%; display: block; background: #000; max-height: 68vh; }
   .screen iframe { width: 100%; aspect-ratio: 16 / 9; max-height: 68vh; display: block; border: 0; }
+  .screen iframe.vertical { width: auto; height: 68vh; aspect-ratio: 9 / 16; max-width: 100%; margin: 0 auto; }
   .screen .status {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 16px; border-radius: 10px;
     background: rgba(0,0,0,.7); color: #fff; font-size: 14px; pointer-events: none; text-align: center;
@@ -262,7 +263,7 @@ const DEMOS = [
     desc: "A 3D-printed 3-DOF arm with a gripper. MoveIt 2 plans in RViz, a custom ros2_control hardware interface sends the trajectory over micro-ROS (WiFi) to an ESP32, which rate-limits and drives SG90 servos through a PCA9685.",
     stack: ["ROS 2", "MoveIt 2", "ros2_control", "micro-ROS", "ESP32", "C++"],
     thumb: "assets/thumbnails/servox.jpg",
-    video: "servox/media/servox_moveit_demo.mp4",
+    video: "servox/media/servox_moveit_demo.mp4", youtube: "_iLh01Xtfvw", vertical: true,
     page: "servox/README.md",
     code: "https://github.com/kk-Dollar/ServoX"
   },
@@ -445,6 +446,7 @@ function openDemo(i) {
   if (d.youtube) {
     video.hidden = true; setStatus("");
     yt.src = `https://www.youtube-nocookie.com/embed/${d.youtube}?autoplay=1&rel=0&modestbranding=1`;
+    yt.classList.toggle("vertical", !!d.vertical);
     yt.hidden = false;
     dialog.showModal();
   } else {
