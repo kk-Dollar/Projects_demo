@@ -43,6 +43,16 @@
 |---|---|---|---|
 | [**ALOHA · ACT**](aloha_act/README.md) | Action Chunking Transformer doing bimanual cube transfer in MuJoCo: 83 % closed-loop success over 500 episodes | PyTorch · LeRobot · ACT · MuJoCo | [repo](https://github.com/kk-Dollar/Robot-Imitation-Learning) |
 
+### ⚡ Mini projects
+
+<p align="center">
+  <a href="gesture_motor/README.md"><img src="assets/thumbnails/gesture_motor.jpg" width="49%" alt="Gesture Motor: finger count sets motor speed over WiFi" /></a>
+</p>
+
+| Project | What it shows | Stack | Code |
+|---|---|---|---|
+| [**Gesture Motor**](gesture_motor/README.md) | Raised fingers seen by a webcam set a DC motor's speed, sent over WiFi to an ESP32 with a 500 ms failsafe | MediaPipe · OpenCV · ESP32 · UDP · C++ | [repo](https://github.com/kk-Dollar/robomanthan_assignment) |
+
 ---
 
 <p align="center">

@@ -207,6 +207,7 @@
 <script>
 // Add a project: append an entry here (thumb, video and page paths are relative to this repo).
 // `youtube` is the (unlisted) YouTube video id; `vertical: true` for Shorts. `video` is the mp4 kept in this repo.
+// `mini: true` lists it under the shelves only, not in the top carousel.
 const DEMOS = [
   {
     id: "bitbot2-opencv", shelf: "🤖 Mobile robots", tag: "REAL ROBOT",
@@ -267,6 +268,16 @@ const DEMOS = [
     video: "aloha_act/media/aloha_act_eval.mp4", youtube: "e4uD727pqIo",
     page: "aloha_act/README.md",
     code: "https://github.com/kk-Dollar/Robot-Imitation-Learning"
+  },
+  {
+    id: "gesture-motor", shelf: "⚡ Mini projects", tag: "MINI PROJECT", mini: true,
+    title: "Gesture Motor: Fingers set motor speed",
+    desc: "A webcam and MediaPipe count raised fingers on a laptop; the count goes over WiFi (UDP) to an ESP32 that sets a DC motor's speed through a TB6612FNG. A 500 ms failsafe stops the motor if the link drops.",
+    stack: ["MediaPipe", "OpenCV", "ESP32", "UDP", "C++", "Python"],
+    thumb: "assets/thumbnails/gesture_motor.jpg",
+    video: "gesture_motor/media/gesture_motor_demo.mp4", youtube: "CO_J71qhn5g",
+    page: "gesture_motor/README.md",
+    code: "https://github.com/kk-Dollar/robomanthan_assignment"
   }
 ];
 
@@ -283,7 +294,8 @@ let timer = null, userPaused = reduceMotion, hovering = false;
 
 // Infinite loop: the track is [last CLONES cards] + all cards + [first CLONES cards].
 // We always slide forward/back onto a clone, then silently jump to the matching real card.
-const N = DEMOS.length;
+const FEATURED = DEMOS.map((d, i) => i).filter((i) => !DEMOS[i].mini); // DEMOS indices shown in the carousel
+const N = FEATURED.length;
 const CLONES = 2;                       // >= the most cards ever visible at once
 let pos = CLONES;                       // index into the track (first real card)
 
@@ -294,16 +306,18 @@ function slideHTML(d, i, clone) {
     </button>`;
 }
 
-const head = DEMOS.slice(-CLONES).map((d, k) => slideHTML(d, N - CLONES + k, true));
-const body = DEMOS.map((d, i) => slideHTML(d, i, false));
-const tail = DEMOS.slice(0, CLONES).map((d, k) => slideHTML(d, k, true));
+const slide = (k, clone) => slideHTML(DEMOS[FEATURED[k]], FEATURED[k], clone);
+const head = FEATURED.slice(-CLONES).map((_, k) => slide(N - CLONES + k, true));
+const body = FEATURED.map((_, k) => slide(k, false));
+const tail = FEATURED.slice(0, CLONES).map((_, k) => slide(k, true));
 track.innerHTML = [...head, ...body, ...tail].join("");
 
 const realIndex = () => (((pos - CLONES) % N) + N) % N;
 
 function renderDots() {
   dotsEl.innerHTML = "";
-  DEMOS.forEach((d, i) => {
+  FEATURED.forEach((di, i) => {
+    const d = DEMOS[di];
     const b = document.createElement("button");
     b.className = "dot";
     b.type = "button";
